@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypgo | Full Stack Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-green: #b1ff4a; --bg-black: #050505; --card-bg: #0d0d0d; --border: #1a1a1a; --text-gray: #888; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-black); color: #fff; line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* HEADER */
+        header { padding: 25px 0; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 700; }
+        .logo span { color: var(--neon-green); }
+
+        /* HERO */
+        .hero { padding: 60px 0; text-align: left; }
+        .badge { background: rgba(177, 255, 74, 0.1); color: var(--neon-green); padding: 5px 15px; border-radius: 20px; font-size: 12px; border: 1px solid rgba(177, 255, 74, 0.2); }
+        .hero h1 { font-size: 56px; margin: 20px 0; line-height: 1.1; }
+        .btn-green { background: var(--neon-green); color: #000; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+
+        /* PAINÉIS DE DESTAQUE (CARDS) */
+        .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 40px 0; }
+        .feat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 12px; transition: 0.3s; }
+        .feat-card:hover { border-color: var(--neon-green); }
+        .feat-label { color: var(--text-gray); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        .feat-name { font-weight: 600; margin: 10px 0 5px 0; display: flex; align-items: center; gap: 8px; }
+        .feat-price { font-size: 18px; font-weight: 700; }
+        .feat-icon { width: 20px; height: 20px; }
+
+        /* TABELA */
+        .market-wrap { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; color: var(--text-gray); font-size: 13px; padding: 15px; border-bottom: 1px solid var(--border); }
+        td { padding: 15px; border-bottom: 1px solid #141414; }
+        .up { color: #00ff88; } .down { color: #ff3b3b; }
+
+        @media (max-width: 768px) { .hero h1 { font-size: 35px; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">Cryp<span>go</span></div>
+        <a href="#" class="btn-green" style="font-size: 13px;">Acessar App</a>
+    </header>
+
+    <section class="hero">
+        <span class="badge">Mercado em tempo real</span>
+        <h1>Fast & Secure<br>Crypto Exchange</h1>
+        <p style="color:var(--text-gray); margin-bottom: 30px; max-width: 500px;">Acompanhe as principais moedas do mercado com dados precisos e interface de alta performance.</p>
+        <a href="#" class="btn-green">Explorar Mercado</a>
+    </section>
+
+    <div class="featured-grid" id="featured-cards">
+        <div class="feat-card"><p class="feat-label">Carregando...</p></div>
+    </div>
+
+    <div class="market-wrap">
+        <h3 style="margin-bottom: 20px;">Top crypto coins updates</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Moeda</th>
+                    <th>Preço</th>
+                    <th>Variação 24h</th>
+                    <th>Market Cap</th>
+                </tr>
+            </thead>
+            <tbody id="market-data">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function updateCrypto() {
+        try {
+            const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false');
+            const coins = await res.json();
+
+            // 1. Preencher Cards de Destaque
+            const topGainer = [...coins].sort((a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h)[0];
+            const highestVol = [...coins].sort((a, b) => b.total_volume - a.total_volume)[0];
+            const trending = coins[2]; // Terceira mais buscada/cap
+
+            const cardsHTML = `
+                <div class="feat-card">
+                    <p class="feat-label">Highest Volume</p>
+                    <div class="feat-name"><img src="${highestVol.image}" class="feat-icon">${highestVol.name}</div>
+                    <p class="feat-price">$${highestVol.current_price.toLocaleString()}</p>
+                </div>
+                <div class="feat-card">
+                    <p class="feat-label">Top Gainer</p>
+                    <div class="feat-name"><img src="${topGainer.image}" class="feat-icon">${topGainer.name}</div>
+                    <p class="feat-price up">+${topGainer.price_change_percentage_24h.toFixed(2)}%</p>
+                </div>
+                <div class="feat-card">
+                    <p class="feat-label">New Listing</p>
+                    <div class="feat-name"><img src="${coins[1].image}" class="feat-icon">${coins[1].name}</div>
+                    <p class="feat-price">$${coins[1].current_price.toLocaleString()}</p>
+                </div>
+                <div class="feat-card">
+                    <p class="feat-label">Trending</p>
+                    <div class="feat-name"><img src="${trending.image}" class="feat-icon">${trending.name}</div>
+                    <p class="feat-price">$${trending.current_price.toLocaleString()}</p>
+                </div>
+            `;
+            document.getElementById('featured-cards').innerHTML = cardsHTML;
+
+            // 2. Preencher Tabela
+            const tableHTML = coins.map(coin => `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${coin.image}" width="25"> <b>${coin.name}</b> <span style="color:#555">${coin.symbol.toUpperCase()}</span>
+                        </div>
+                    </td>
+                    <td>$${coin.current_price.toLocaleString()}</td>
+                    <td class="${coin.price_change_percentage_24h > 0 ? 'up' : 'down'}">
+                        ${coin.price_change_percentage_24h.toFixed(2)}%
+                    </td>
+                    <td style="color:#888;">$${(coin.market_cap / 1e9).toFixed(2)}B</td>
+                </tr>
+            `).join('');
+            document.getElementById('market-data').innerHTML = tableHTML;
+
+        } catch (e) { console.error("Erro ao carregar dados", e); }
+    }
+
+    updateCrypto();
+    setInterval(updateCrypto, 40000); // Atualiza a cada 40 seg
+</script>
+
+</body>
+</html>
